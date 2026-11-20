@@ -6,7 +6,6 @@ SQL Queries
 Subqueries  
 
 ### Usage:
-Same as IEnumerable.
 
 Database:
 ```C#
@@ -24,7 +23,6 @@ Insert:
 ```C#
 var rowsAffected = db.Students.Add(new Student()
 {
-    Id = 1,
     Name = "Name String",
     MajorId = 3,
     Json = new Student.JsonObject()
@@ -52,7 +50,7 @@ var rowsAffected = db.Students.Where(s => s.Id == 1)
 Delete:
 
 ```C#
-var rowsAffected = db.Students.OrderByDescending(s => s.Id).Take(1).Remove();
+var rowsAffected = db.Students.OrderByDescending(s => s.Id).Take(1).Delete();
 ```
 
 Transaction:
@@ -61,7 +59,7 @@ db.ExecuteTransaction(transaction =>
 {
     try
     {
-        var rowsAffected = db.Students.OrderByDescending(s => s.Id).Take(1).Remove();
+        var rowsAffected = db.Students.OrderByDescending(s => s.Id).Take(1).Delete();
 
         transaction.Commit();
     }

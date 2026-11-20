@@ -3001,14 +3001,44 @@ namespace LogicEntity.Linq
 
         //Operate
 
-        public static int Add<TSource>(this ITable<TSource> source, TSource element)
+        public static void Add<TSource>(this ITable<TSource> source, TSource element)
         {
-            return source.AddRange(new TSource[] { element });
+            if (source is null)
+                throw new ArgumentNullException(nameof(source));
+
+            if (element is null)
+                throw new ArgumentNullException(nameof(element));
+
+            Command command = source.Db.LinqConvertProvider.Convert(new AddNextTableExpression(source.Expression, element));
+
+            object dbGeneratedId = source.Db.ExecuteScalar(command);
+
+            if (command.IsKeyValueDatabaseGenerated)
+            {
+                command.KeyPropertyInfo.SetValue(element, Convert.ChangeType(dbGeneratedId, command.KeyPropertyInfo.PropertyType));
+            }
         }
 
         public static int Add<TSource>(this ITable<TSource> source, Expression<Func<TSource>> element)
         {
-            return source.AddRange(new Expression<Func<TSource>>[] { element });
+            if (source is null)
+                throw new ArgumentNullException(nameof(source));
+
+            if (element is null)
+                throw new ArgumentNullException(nameof(element));
+
+            return source.AddRange([element]);
+        }
+
+        public static int AddRange<TSource>(this ITable<TSource> source, params TSource[] elements)
+        {
+            if (source is null)
+                throw new ArgumentNullException(nameof(source));
+
+            if (elements is null)
+                throw new ArgumentNullException(nameof(elements));
+
+            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, elements));
         }
 
         public static int AddRange<TSource>(this ITable<TSource> source, IEnumerable<TSource> elements)
@@ -3057,12 +3087,12 @@ namespace LogicEntity.Linq
 
         public static int AddOrUpdate<TSource>(this ITable<TSource> source, TSource element)
         {
-            return source.AddRangeOrUpdate(new TSource[] { element });
+            return source.AddRangeOrUpdate([element]);
         }
 
         public static int AddOrUpdate<TSource>(this ITable<TSource> source, Expression<Func<TSource>> element)
         {
-            return source.AddRangeOrUpdate(new Expression<Func<TSource>>[] { element });
+            return source.AddRangeOrUpdate([element]);
         }
 
         public static int AddRangeOrUpdate<TSource>(this ITable<TSource> source, IEnumerable<TSource> elements)

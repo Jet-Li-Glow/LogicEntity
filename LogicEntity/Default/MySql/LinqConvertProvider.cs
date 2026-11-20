@@ -117,12 +117,39 @@ namespace LogicEntity.Default.MySql
                 //Table
                 insertExpression.Table = (SqlExpressions.OriginalTableExpression)GetTableExpression(addOrUpdateWithFactoryOperateExpression.Source);
 
-                //Values
-                string valuesExpression = string.Empty;
+                PropertyInfo keyPropertyInfo = null;
 
+                bool isKeyValueDatabaseGenerated = false;
+
+                //Values
                 if (addOrUpdateWithFactoryOperateExpression.DataSource == AddDataSource.Entity)
                 {
+                    //Properties
                     PropertyInfo[] properties = insertExpression.Table.Type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.GetProperty).ToArray();
+
+                    keyPropertyInfo = properties.FirstOrDefault(p => p.IsDefined(typeof(KeyAttribute)));
+
+                    bool isDbGeneratedKey = false;
+
+                    bool isAllKeyDefault = false;
+
+                    if (keyPropertyInfo is not null)
+                    {
+                        DatabaseGeneratedAttribute attr = keyPropertyInfo.GetCustomAttribute<DatabaseGeneratedAttribute>();
+
+                        isDbGeneratedKey = attr is not null && attr.DatabaseGeneratedOption == DatabaseGeneratedOption.Identity;
+
+                        object[] rowEntities = addOrUpdateWithFactoryOperateExpression.Elements.OfType<object>().ToArray();
+
+                        object keyDefaultValue = Activator.CreateInstance(keyPropertyInfo.PropertyType);
+
+                        isKeyValueDatabaseGenerated = isDbGeneratedKey
+                            && rowEntities.Length == 1
+                            && rowEntities[0] is not System.Linq.Expressions.Expression
+                            && object.Equals(keyPropertyInfo.GetValue(rowEntities[0]), keyDefaultValue);
+
+                        isAllKeyDefault = rowEntities.All(r => r is not System.Linq.Expressions.Expression && object.Equals(keyPropertyInfo.GetValue(r), keyDefaultValue));
+                    }
 
                     Dictionary<PropertyInfo, EntityPropertyInfo> validProperties = new();
 
@@ -168,6 +195,9 @@ namespace LogicEntity.Default.MySql
                         {
                             foreach (PropertyInfo property in properties)
                             {
+                                if (property == keyPropertyInfo && isDbGeneratedKey && isAllKeyDefault)
+                                    continue;
+
                                 if (validProperties.ContainsKey(property) == false)
                                 {
                                     validProperties.Add(property, new());
@@ -249,8 +279,6 @@ namespace LogicEntity.Default.MySql
                 }
 
                 //Update
-                string onDuplicateKeyUpdate = string.Empty;
-
                 if (addOrUpdateWithFactoryOperateExpression.Update)
                 {
                     insertExpression.OnDuplicateKeyUpdate = true;
@@ -316,7 +344,12 @@ namespace LogicEntity.Default.MySql
                     }
                 }
 
-                return insertExpression.Build();
+                Command command = insertExpression.Build();
+
+                command.KeyPropertyInfo = keyPropertyInfo;
+                command.IsKeyValueDatabaseGenerated = isKeyValueDatabaseGenerated;
+
+                return command;
             }
 
             if (operateExpression is AddNextTableExpression addNextTableExpression)

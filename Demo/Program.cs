@@ -103,9 +103,8 @@ namespace Demo
 
             //Insert
 
-            rowsAffected = db.Students.Add(new Student()
+            Student student = new Student()
             {
-                Id = db.Students.Max(s => s.Id) + 1,
                 Name = Path.GetRandomFileName(),
                 MajorId = 3,
                 Json = new Student.JsonObject()
@@ -115,9 +114,20 @@ namespace Demo
                         Property = "Insert Property Value"
                     }
                 }
+            };
+
+            db.Students.Add(student);
+
+            int autoIncrementId = student.Id;
+
+            db.Students.Add(new Student()
+            {
+                Id = db.Students.Max(s => s.Id) + 1,
+                Name = Path.GetRandomFileName(),
+                MajorId = 3
             });
 
-            var autoIncrementId = db.Students.AddNext(() => new()
+            autoIncrementId = (int)db.Students.AddNext(() => new()
             {
                 MajorId = 3,
                 Name = "Auto Increment"

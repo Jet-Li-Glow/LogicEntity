@@ -93,5 +93,15 @@ namespace LogicEntity
         /// 结果类型
         /// </summary>
         public List<CommandResult> Results { get; } = new();
+
+        /// <summary>
+        /// 主键
+        /// </summary>
+        public PropertyInfo KeyPropertyInfo { get; set; }
+
+        /// <summary>
+        /// 主键的值是否由数据库生成
+        /// </summary>
+        public bool IsKeyValueDatabaseGenerated { get; set; }
     }
 }

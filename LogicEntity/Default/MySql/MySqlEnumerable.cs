@@ -1577,12 +1577,12 @@ namespace LogicEntity.Default.MySql
 
         public static int AddOrUpdate<TSource>(this ITable<TSource> source, TSource elements, Expression<Func<TSource, TSource, TSource>> updateFactory)
         {
-            return source.AddRangeOrUpdate(new TSource[] { elements }, updateFactory);
+            return source.AddRangeOrUpdate([elements], updateFactory);
         }
 
         public static int AddOrUpdate<TSource>(this ITable<TSource> source, Expression<Func<TSource>> element, Expression<Func<TSource, TSource, TSource>> updateFactory)
         {
-            return source.AddRangeOrUpdate(new Expression<Func<TSource>>[] { element }, updateFactory);
+            return source.AddRangeOrUpdate([element], updateFactory);
         }
 
         public static int AddRangeOrUpdate<TSource>(this ITable<TSource> source, IEnumerable<TSource> elements, Expression<Func<TSource, TSource, TSource>> updateFactory)

@@ -439,27 +439,52 @@ namespace Demo
                 Double = 1
             });
 
+            rowsAffected = db.Students.AddRange(new Student()
+            {
+                Name = "Add Range 1",
+                MajorId = 3
+            },
+            new Student()
+            {
+                Name = "Add Range 2",
+                MajorId = 3
+            });
+
+            rowsAffected = db.Students.AddIgnore(new Student()
+            {
+                Id = 1,
+                Name = "Add Range 3",
+                MajorId = 3
+            },
+            new Student()
+            {
+                Id = 2,
+                Name = "Add Range 4",
+                MajorId = 3
+            });
+
             //Insert - 2
             rowsAffected = db.Students.Timeout(5).Add(() => new Student() { Name = "Add Timeout", MajorId = 1 });
 
             //Insert - 3
             int maxId = db.Students.Max(s => s.Id);
 
-            rowsAffected = new TestDb80(Database.ConnectionStr).Students.Timeout(5).AddRangeOrUpdate(new Student[] {
-            new Student()
-            {
-                Id = maxId,
-                Name = "New Value 80",
-                Birthday = DateTime.Now,
-                MajorId = db.Majors.Max(m => m.MajorId)
-            },
-            new Student()
-            {
-                Id = maxId - 1,
-                Name = "New Value 80",
-                Birthday = DateTime.Now,
-                MajorId = db.Majors.Max(m => m.MajorId)
-            }}, (oldValue, newValue) => new Student() { Name = oldValue.Name + " - " + newValue.Name + " - Update Factory 80" });
+            rowsAffected = new TestDb80(Database.ConnectionStr).Students.Timeout(5).AddRangeOrUpdate([
+                new Student()
+                {
+                    Id = maxId,
+                    Name = "New Value 80",
+                    Birthday = DateTime.Now,
+                    MajorId = db.Majors.Max(m => m.MajorId)
+                },
+                new Student()
+                {
+                    Id = maxId - 1,
+                    Name = "New Value 80",
+                    Birthday = DateTime.Now,
+                    MajorId = db.Majors.Max(m => m.MajorId)
+                }
+            ], (oldValue, newValue) => new Student() { Name = oldValue.Name + " - " + newValue.Name + " - Update Factory 80" });
 
             rowsAffected = db.Students.Where(s => s.Id == maxId || s.Id == maxId - 1).Delete();
 
@@ -477,7 +502,7 @@ namespace Demo
             //Monthly
             data = db.Monthly.Create((s, t) => (s, t + "_2022_9")).ToList();
 
-            rowsAffected = db.Monthly.Create((s, t) => (s, t + "_2022_9")).Add(new Monthly()
+            db.Monthly.Create((s, t) => (s, t + "_2022_9")).Add(new Monthly()
             {
                 Guid = Guid.NewGuid(),
                 DateTime = DateTime.Now,
@@ -494,6 +519,8 @@ namespace Demo
             data = new List<Student>() { new() { Id = 1 }, new() { Id = 2 } }.Where(s => s.Id == 1).ToList();
 
             new Student().Gender.SetValue(Gender.Male);
+
+            db.Students.Where(s => s.Id > 72300).Delete();
 
             Console.WriteLine("测试通过");
         }
