@@ -1,22 +1,23 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using System.Diagnostics.Metrics;
-using System.Collections;
-using LogicEntity.Linq.Expressions;
-using LogicEntity.Json;
-using LogicEntity.Default.MySql.ValueConversion;
-using LogicEntity.Collections.Generic;
 using LogicEntity.Collections;
-using LogicEntity.Method;
-using LogicEntity.Default.MySql.Linq.Expressions;
+using LogicEntity.Collections.Generic;
 using LogicEntity.Default.MySql.ExpressionVisit;
+using LogicEntity.Default.MySql.Linq.Expressions;
+using LogicEntity.Default.MySql.ValueConversion;
+using LogicEntity.Json;
 using LogicEntity.Linq;
+using LogicEntity.Linq.Expressions;
+using LogicEntity.Method;
 
 namespace LogicEntity.Default.MySql
 {
@@ -303,7 +304,7 @@ namespace LogicEntity.Default.MySql
                     }
                     else
                     {
-                        insertExpression.Assignments = insertExpression.Columns.Select(p =>
+                        insertExpression.Assignments = insertExpression.Columns.Where(p => !p.IsDefined(typeof(KeyAttribute))).Select(p =>
                         {
                             var valueExpression = new SqlExpressions.MemberExpression(insertExpression.Table, p);
 

@@ -3001,17 +3001,28 @@ namespace LogicEntity.Linq
 
         //Operate
 
-        public static int Add<TSource>(this ITable<TSource> source, params TSource[] elements)
+        public static int Add<TSource>(this ITable<TSource> source, TSource element)
         {
-            return source.AddRange(elements);
+            return source.AddRange(new TSource[] { element });
         }
 
-        public static int Add<TSource>(this ITable<TSource> source, params Expression<Func<TSource>>[] elements)
+        public static int Add<TSource>(this ITable<TSource> source, Expression<Func<TSource>> element)
         {
-            return source.AddRange(elements);
+            return source.AddRange(new Expression<Func<TSource>>[] { element });
         }
 
         public static int AddRange<TSource>(this ITable<TSource> source, IEnumerable<TSource> elements)
+        {
+            if (source is null)
+                throw new ArgumentNullException(nameof(source));
+
+            if (elements is null)
+                throw new ArgumentNullException(nameof(elements));
+
+            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, elements));
+        }
+
+        public static int AddRange<TSource>(this ITable<TSource> source, params Expression<Func<TSource>>[] elements)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3044,14 +3055,14 @@ namespace LogicEntity.Linq
             return (ulong)source.Db.ExecuteScalar(new AddNextTableExpression(source.Expression, element));
         }
 
-        public static int AddOrUpdate<TSource>(this ITable<TSource> source, params TSource[] elements)
+        public static int AddOrUpdate<TSource>(this ITable<TSource> source, TSource element)
         {
-            return source.AddRangeOrUpdate(elements);
+            return source.AddRangeOrUpdate(new TSource[] { element });
         }
 
-        public static int AddOrUpdate<TSource>(this ITable<TSource> source, params Expression<Func<TSource>>[] elements)
+        public static int AddOrUpdate<TSource>(this ITable<TSource> source, Expression<Func<TSource>> element)
         {
-            return source.AddRangeOrUpdate(elements);
+            return source.AddRangeOrUpdate(new Expression<Func<TSource>>[] { element });
         }
 
         public static int AddRangeOrUpdate<TSource>(this ITable<TSource> source, IEnumerable<TSource> elements)
@@ -3076,7 +3087,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new AddOrUpdateOperateExpression(source.Expression, elements));
         }
 
-        public static int Remove<TSource>(this IDataTable<TSource> source)
+        public static int Delete<TSource>(this IDataTable<TSource> source)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3084,7 +3095,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, null));
         }
 
-        public static int Remove<T1, T2>(this IDataTable<T1, T2> source, Expression<Func<T1, T2, object>> selector, params Expression<Func<T1, T2, object>>[] selectors)
+        public static int Delete<T1, T2>(this IDataTable<T1, T2> source, Expression<Func<T1, T2, object>> selector, params Expression<Func<T1, T2, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3102,7 +3113,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3>(this IDataTable<T1, T2, T3> source, Expression<Func<T1, T2, T3, object>> selector, params Expression<Func<T1, T2, T3, object>>[] selectors)
+        public static int Delete<T1, T2, T3>(this IDataTable<T1, T2, T3> source, Expression<Func<T1, T2, T3, object>> selector, params Expression<Func<T1, T2, T3, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3120,7 +3131,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4>(this IDataTable<T1, T2, T3, T4> source, Expression<Func<T1, T2, T3, T4, object>> selector, params Expression<Func<T1, T2, T3, T4, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4>(this IDataTable<T1, T2, T3, T4> source, Expression<Func<T1, T2, T3, T4, object>> selector, params Expression<Func<T1, T2, T3, T4, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3138,7 +3149,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5>(this IDataTable<T1, T2, T3, T4, T5> source, Expression<Func<T1, T2, T3, T4, T5, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5>(this IDataTable<T1, T2, T3, T4, T5> source, Expression<Func<T1, T2, T3, T4, T5, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3156,7 +3167,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6>(this IDataTable<T1, T2, T3, T4, T5, T6> source, Expression<Func<T1, T2, T3, T4, T5, T6, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6>(this IDataTable<T1, T2, T3, T4, T5, T6> source, Expression<Func<T1, T2, T3, T4, T5, T6, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3174,7 +3185,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7>(this IDataTable<T1, T2, T3, T4, T5, T6, T7> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7>(this IDataTable<T1, T2, T3, T4, T5, T6, T7> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3192,7 +3203,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3210,7 +3221,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8, T9>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8, T9>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3228,7 +3239,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3246,7 +3257,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3264,7 +3275,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3282,7 +3293,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3300,7 +3311,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3318,7 +3329,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
@@ -3336,7 +3347,7 @@ namespace LogicEntity.Linq
             return source.Db.ExecuteNonQuery(new RemoveOperateExpression(source.Expression, removeSelectors.ToArray()));
         }
 
-        public static int Remove<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, object>>[] selectors)
+        public static int Delete<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(this IDataTable<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> source, Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, object>> selector, params Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, object>>[] selectors)
         {
             if (source is null)
                 throw new ArgumentNullException(nameof(source));

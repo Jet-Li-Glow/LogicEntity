@@ -403,7 +403,7 @@ namespace Demo
             //Insert - 1
             byte[] bytes = Encoding.UTF8.GetBytes("123");
 
-            rowsAffected = db.Students.Add(() => new Student()
+            rowsAffected = db.Students.AddRange(() => new Student()
             {
                 Name = db.Students.Select(s => s.Name + "Add Operate").First(),
                 Birthday = DateTime.Now,
@@ -445,24 +445,23 @@ namespace Demo
             //Insert - 3
             int maxId = db.Students.Max(s => s.Id);
 
-            rowsAffected = new TestDb80(Database.ConnectionStr).Students.Timeout(5).AddOrUpdate(
-                (oldValue, newValue) => new Student() { Name = oldValue.Name + " - " + newValue.Name + " - Update Factory 80" },
-                new Student()
-                {
-                    Id = maxId,
-                    Name = "New Value 80",
-                    Birthday = DateTime.Now,
-                    MajorId = db.Majors.Max(m => m.MajorId)
-                },
-                new Student()
-                {
-                    Id = maxId - 1,
-                    Name = "New Value 80",
-                    Birthday = DateTime.Now,
-                    MajorId = db.Majors.Max(m => m.MajorId)
-                });
+            rowsAffected = new TestDb80(Database.ConnectionStr).Students.Timeout(5).AddRangeOrUpdate(new Student[] {
+            new Student()
+            {
+                Id = maxId,
+                Name = "New Value 80",
+                Birthday = DateTime.Now,
+                MajorId = db.Majors.Max(m => m.MajorId)
+            },
+            new Student()
+            {
+                Id = maxId - 1,
+                Name = "New Value 80",
+                Birthday = DateTime.Now,
+                MajorId = db.Majors.Max(m => m.MajorId)
+            }}, (oldValue, newValue) => new Student() { Name = oldValue.Name + " - " + newValue.Name + " - Update Factory 80" });
 
-            rowsAffected = db.Students.Where(s => s.Id == maxId || s.Id == maxId - 1).Remove();
+            rowsAffected = db.Students.Where(s => s.Id == maxId || s.Id == maxId - 1).Delete();
 
             //Update - 1
             rowsAffected = db.Students.Where(s => s.Id == 1).Set(s => s.Json.List.RemoveAt(s.Json.List.Count - 1));
@@ -487,7 +486,7 @@ namespace Demo
 
             rowsAffected = db.Monthly.Create((s, t) => (s, t + "_2022_9")).OrderByDescending(s => s.DateTime).Take(1).Set(s => s.Description.SetValue(s.Description + " - Update"));
 
-            rowsAffected = db.Monthly.Create((s, t) => (s, t + "_2022_9")).OrderByDescending(s => s.DateTime).Take(1).Remove();
+            rowsAffected = db.Monthly.Create((s, t) => (s, t + "_2022_9")).OrderByDescending(s => s.DateTime).Take(1).Delete();
 
             //Value
             data = new List<Student>() { new() { Id = 1 }, new() { Id = 2 } }.OrderBy(s => s.Id).ToList();

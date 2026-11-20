@@ -130,14 +130,13 @@ namespace Demo
                 MajorId = db.Majors.Max(m => m.MajorId)
             });
 
-            rowsAffected = db.Students.AddOrUpdate(
-                (oldValue, newValue) => new Student() { Name = oldValue.Name + " - " + newValue.Name + " - Update Factory" },
-                () => new Student()
-                {
-                    Id = (int)autoIncrementId,
-                    Name = "New Value",
-                    MajorId = db.Majors.Max(m => m.MajorId)
-                });
+            rowsAffected = db.Students.AddOrUpdate(() => new Student()
+            {
+                Id = (int)autoIncrementId,
+                Name = "New Value",
+                MajorId = db.Majors.Max(m => m.MajorId)
+            },
+            (oldValue, newValue) => new Student() { Name = oldValue.Name + " - " + newValue.Name + " - Update Factory" });
 
             rowsAffected = db.Students.AddRangeOrUpdate(db.Majors.Select(s => new Student()
             {
@@ -176,12 +175,12 @@ namespace Demo
 
             //Delete
 
-            rowsAffected = db.Students.OrderByDescending(s => s.Id).Take(1).Remove();
+            rowsAffected = db.Students.OrderByDescending(s => s.Id).Take(1).Delete();
 
             rowsAffected = db.Students
                 .Join(db.Majors, (s, m) => s.MajorId == m.MajorId)
                 .Where((s, m) => m.MajorId == db.Majors.Max(m => m.MajorId))
-                .Remove((s, m) => s);
+                .Delete((s, m) => s);
 
             //Transaction
 
@@ -189,7 +188,7 @@ namespace Demo
             {
                 try
                 {
-                    rowsAffected = db.Students.OrderByDescending(s => s.Id).Take(1).Remove();
+                    rowsAffected = db.Students.OrderByDescending(s => s.Id).Take(1).Delete();
 
                     Service.Add();
 
@@ -265,7 +264,7 @@ namespace Demo
 
         public static void Remove()
         {
-            Database.TestDb.Students.OrderByDescending(s => s.Id).Take(1).Remove();
+            Database.TestDb.Students.OrderByDescending(s => s.Id).Take(1).Delete();
         }
     }
 
