@@ -25,11 +25,6 @@ namespace Demo
         {
             //Version 1.1.1
 
-            //开发计划 1.join-on、select 无强类型限制 以实现动态join和动态select
-            //         2.select ... for update 支持
-            //         3.select<T>(columnSrc) 动态列的 标准支持
-            //         4.db.Session(()=> { ... }) 使用同一个连接的支持
-
             Console.WriteLine("-- Start --");
 
             //Db

@@ -21,7 +21,7 @@ var data = db.Students.ToList();
 Insert:
 
 ```C#
-var rowsAffected = db.Students.Add(new Student()
+db.Students.Add(new Student()
 {
     Name = "Name String",
     MajorId = 3,
