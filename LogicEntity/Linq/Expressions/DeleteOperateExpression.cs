@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace LogicEntity.Linq.Expressions
 {
-    public class RemoveOperateExpression : OperateExpression
+    public class DeleteOperateExpression : OperateExpression
     {
-        public RemoveOperateExpression(TableExpression source, object selectors)
+        public DeleteOperateExpression(TableExpression source, object selectors)
         {
             Source = source;
 

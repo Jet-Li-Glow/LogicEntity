@@ -361,13 +361,13 @@ namespace LogicEntity.Default.MySql
                 return command;
             }
 
-            if (operateExpression is RemoveOperateExpression removeOperateExpression)
+            if (operateExpression is DeleteOperateExpression deleteOperateExpression)
             {
-                var deleteExpression = GetTableExpression(removeOperateExpression.Source).AddDelete();
+                var deleteExpression = GetTableExpression(deleteOperateExpression.Source).AddDelete();
 
-                if (removeOperateExpression.Selectors is not null)
+                if (deleteOperateExpression.Selectors is not null)
                 {
-                    LambdaExpression[] lambdaExpressions = (LambdaExpression[])removeOperateExpression.Selectors;
+                    LambdaExpression[] lambdaExpressions = (LambdaExpression[])deleteOperateExpression.Selectors;
 
                     deleteExpression.DeletedTables.AddRange(lambdaExpressions.Select(lambdaExpression =>
                     {
@@ -378,7 +378,7 @@ namespace LogicEntity.Default.MySql
                     }));
                 }
 
-                deleteExpression.Type = removeOperateExpression.Type;
+                deleteExpression.Type = deleteOperateExpression.Type;
 
                 return deleteExpression.Build(this);
             }

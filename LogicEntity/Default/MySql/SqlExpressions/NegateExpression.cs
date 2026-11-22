@@ -26,7 +26,7 @@ namespace LogicEntity.Default.MySql.SqlExpressions
 
             return new()
             {
-                Text = text
+                Text = "-" + text
             };
         }
     }
