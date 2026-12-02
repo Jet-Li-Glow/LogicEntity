@@ -1599,6 +1599,8 @@ namespace LogicEntity.Default.MySql
             return source.Db.ExecuteNonQuery(new AddOrUpdateWithFactoryOperateExpression(
                 SqlExpressions.InsertExpression.AddOperateType.Insert,
                 source.Expression,
+                source.KeyPropertyInfo,
+                source.IsDatabaseGeneratedKey,
                 elements,
                 updateFactory
                 ));
@@ -1618,6 +1620,8 @@ namespace LogicEntity.Default.MySql
             return source.Db.ExecuteNonQuery(new AddOrUpdateWithFactoryOperateExpression(
                 SqlExpressions.InsertExpression.AddOperateType.Insert,
                 source.Expression,
+                source.KeyPropertyInfo,
+                source.IsDatabaseGeneratedKey,
                 elements,
                 updateFactory
                 ));
@@ -1644,6 +1648,8 @@ namespace LogicEntity.Default.MySql
             return source.Db.ExecuteNonQuery(new AddOrUpdateWithFactoryOperateExpression(
                 SqlExpressions.InsertExpression.AddOperateType.InsertIgnore,
                 source.Expression,
+                source.KeyPropertyInfo,
+                source.IsDatabaseGeneratedKey,
                 elements
                 ));
         }
@@ -1659,6 +1665,8 @@ namespace LogicEntity.Default.MySql
             return source.Db.ExecuteNonQuery(new AddOrUpdateWithFactoryOperateExpression(
                 SqlExpressions.InsertExpression.AddOperateType.InsertIgnore,
                 source.Expression,
+                source.KeyPropertyInfo,
+                source.IsDatabaseGeneratedKey,
                 elements
                 ));
         }
@@ -1684,6 +1692,8 @@ namespace LogicEntity.Default.MySql
             return source.Db.ExecuteNonQuery(new AddOrUpdateWithFactoryOperateExpression(
                 SqlExpressions.InsertExpression.AddOperateType.Replace,
                 source.Expression,
+                source.KeyPropertyInfo,
+                source.IsDatabaseGeneratedKey,
                 elements
                 ));
         }
@@ -1699,6 +1709,8 @@ namespace LogicEntity.Default.MySql
             return source.Db.ExecuteNonQuery(new AddOrUpdateWithFactoryOperateExpression(
                 SqlExpressions.InsertExpression.AddOperateType.Replace,
                 source.Expression,
+                source.KeyPropertyInfo,
+                source.IsDatabaseGeneratedKey,
                 elements
                 ));
         }

@@ -16,6 +16,10 @@ namespace LogicEntity.Collections.Generic
         {
 
         }
+
+        public PropertyInfo KeyPropertyInfo { get; set; }
+
+        public bool IsDatabaseGeneratedKey { get; set; }
     }
 
     public class DataTableImpl<T1, T2> : DataTableImplBase, IOrderedDataTable<T1, T2>

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using LogicEntity.Collections;
@@ -14,7 +15,8 @@ namespace LogicEntity.Default.MySql.Linq.Expressions
 {
     internal class AddOrUpdateWithFactoryOperateExpression : OperateExpression
     {
-        public AddOrUpdateWithFactoryOperateExpression(InsertExpression.AddOperateType addOperate, TableExpression source, IEnumerable elements, bool update, LambdaExpression updateFactory)
+        public AddOrUpdateWithFactoryOperateExpression(InsertExpression.AddOperateType addOperate, TableExpression source,
+            PropertyInfo keyPropertyInfo, bool isDatabaseGeneratedKey, IEnumerable elements, bool update, LambdaExpression updateFactory)
         {
             ArgumentNullException.ThrowIfNull(source);
 
@@ -23,6 +25,10 @@ namespace LogicEntity.Default.MySql.Linq.Expressions
             AddOperate = addOperate;
 
             Source = source;
+
+            KeyPropertyInfo = keyPropertyInfo;
+
+            IsDatabaseGeneratedKey = isDatabaseGeneratedKey;
 
             if (elements is IDataTable dataTable)
             {
@@ -42,12 +48,14 @@ namespace LogicEntity.Default.MySql.Linq.Expressions
             UpdateFactory = updateFactory;
         }
 
-        public AddOrUpdateWithFactoryOperateExpression(InsertExpression.AddOperateType addOperate, TableExpression source, IEnumerable elements) : this(addOperate, source, elements, false, null)
+        public AddOrUpdateWithFactoryOperateExpression(InsertExpression.AddOperateType addOperate, TableExpression source, PropertyInfo keyPropertyInfo, bool isDatabaseGeneratedKey, IEnumerable elements) :
+            this(addOperate, source, keyPropertyInfo, isDatabaseGeneratedKey, elements, false, null)
         {
 
         }
 
-        public AddOrUpdateWithFactoryOperateExpression(InsertExpression.AddOperateType addOperate, TableExpression source, IEnumerable elements, LambdaExpression updateFactory) : this(addOperate, source, elements, true, updateFactory)
+        public AddOrUpdateWithFactoryOperateExpression(InsertExpression.AddOperateType addOperate, TableExpression source, PropertyInfo keyPropertyInfo, bool isDatabaseGeneratedKey, IEnumerable elements, LambdaExpression updateFactory) :
+            this(addOperate, source, keyPropertyInfo, isDatabaseGeneratedKey, elements, true, updateFactory)
         {
 
         }
@@ -55,6 +63,10 @@ namespace LogicEntity.Default.MySql.Linq.Expressions
         public InsertExpression.AddOperateType AddOperate { get; private set; }
 
         public TableExpression Source { get; private set; }
+
+        public PropertyInfo KeyPropertyInfo { get; private set; }
+
+        public bool IsDatabaseGeneratedKey { get; private set; }
 
         public IEnumerable Elements { get; private set; }
 

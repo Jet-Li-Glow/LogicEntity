@@ -3009,14 +3009,21 @@ namespace LogicEntity.Linq
             if (element is null)
                 throw new ArgumentNullException(nameof(element));
 
-            Command command = source.Db.LinqConvertProvider.Convert(new AddNextTableExpression(source.Expression, element));
-
-            object dbGeneratedId = source.Db.ExecuteScalar(command);
-
-            if (command.IsKeyValueDatabaseGenerated)
+            if (source.IsDatabaseGeneratedKey)
             {
-                command.KeyPropertyInfo.SetValue(element, Convert.ChangeType(dbGeneratedId, command.KeyPropertyInfo.PropertyType));
+                object? keyDefaultValue = Activator.CreateInstance(source.KeyPropertyInfo.PropertyType);
+
+                if (object.Equals(source.KeyPropertyInfo.GetValue(element), keyDefaultValue))
+                {
+                    object dbGeneratedKey = source.Db.ExecuteScalar(new AddNextTableExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, element));
+
+                    source.KeyPropertyInfo.SetValue(element, Convert.ChangeType(dbGeneratedKey, source.KeyPropertyInfo.PropertyType));
+
+                    return;
+                }
             }
+
+            source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, new TSource[] { element }));
         }
 
         public static int Add<TSource>(this ITable<TSource> source, Expression<Func<TSource>> element)
@@ -3038,7 +3045,7 @@ namespace LogicEntity.Linq
             if (elements is null)
                 throw new ArgumentNullException(nameof(elements));
 
-            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, elements));
+            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, elements));
         }
 
         public static int AddRange<TSource>(this ITable<TSource> source, IEnumerable<TSource> elements)
@@ -3049,7 +3056,7 @@ namespace LogicEntity.Linq
             if (elements is null)
                 throw new ArgumentNullException(nameof(elements));
 
-            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, elements));
+            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, elements));
         }
 
         public static int AddRange<TSource>(this ITable<TSource> source, params Expression<Func<TSource>>[] elements)
@@ -3060,7 +3067,7 @@ namespace LogicEntity.Linq
             if (elements is null)
                 throw new ArgumentNullException(nameof(elements));
 
-            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, elements));
+            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, elements));
         }
 
         public static int AddRange<TSource>(this ITable<TSource> source, IEnumerable<Expression<Func<TSource>>> elements)
@@ -3071,7 +3078,7 @@ namespace LogicEntity.Linq
             if (elements is null)
                 throw new ArgumentNullException(nameof(elements));
 
-            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, elements));
+            return source.Db.ExecuteNonQuery(new AddOperateExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, elements));
         }
 
         public static ulong AddNext<TSource>(this ITable<TSource> source, Expression<Func<TSource>> element)
@@ -3082,7 +3089,7 @@ namespace LogicEntity.Linq
             if (element is null)
                 throw new ArgumentNullException(nameof(element));
 
-            return (ulong)source.Db.ExecuteScalar(new AddNextTableExpression(source.Expression, element));
+            return (ulong)source.Db.ExecuteScalar(new AddNextTableExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, element));
         }
 
         public static int AddOrUpdate<TSource>(this ITable<TSource> source, TSource element)
@@ -3103,7 +3110,7 @@ namespace LogicEntity.Linq
             if (elements is null)
                 throw new ArgumentNullException(nameof(elements));
 
-            return source.Db.ExecuteNonQuery(new AddOrUpdateOperateExpression(source.Expression, elements));
+            return source.Db.ExecuteNonQuery(new AddOrUpdateOperateExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, elements));
         }
 
         public static int AddRangeOrUpdate<TSource>(this ITable<TSource> source, IEnumerable<Expression<Func<TSource>>> elements)
@@ -3114,7 +3121,7 @@ namespace LogicEntity.Linq
             if (elements is null)
                 throw new ArgumentNullException(nameof(elements));
 
-            return source.Db.ExecuteNonQuery(new AddOrUpdateOperateExpression(source.Expression, elements));
+            return source.Db.ExecuteNonQuery(new AddOrUpdateOperateExpression(source.Expression, source.KeyPropertyInfo, source.IsDatabaseGeneratedKey, elements));
         }
 
         public static int Delete<TSource>(this IDataTable<TSource> source)

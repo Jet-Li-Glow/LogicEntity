@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Linq;
@@ -47,12 +48,30 @@ namespace LogicEntity
 
                 Type entityType = property.PropertyType.GetGenericArguments()[0];
 
+                bool isDatabaseGeneratedKey = false;
+
+                PropertyInfo keyPropertyInfo = entityType.GetProperties(BindingFlags.Public | BindingFlags.Instance).SingleOrDefault(p => p.IsDefined(typeof(KeyAttribute)));
+
+                if (keyPropertyInfo is not null)
+                {
+                    DatabaseGeneratedAttribute attr = keyPropertyInfo.GetCustomAttribute<DatabaseGeneratedAttribute>();
+
+                    isDatabaseGeneratedKey = attr is not null && attr.DatabaseGeneratedOption == DatabaseGeneratedOption.Identity;
+                }
+
                 TableAttribute tableAttribute = entityType.GetCustomAttribute<TableAttribute>(true);
 
                 Type type = typeof(DataTableImpl<>).MakeGenericType(new Type[] { entityType });
 
                 object table = type.GetConstructor(new Type[] { typeof(AbstractDataBase), typeof(TableExpression) })
-                    .Invoke(new object[] { this, new OriginalTableExpression(tableAttribute?.Schema, tableAttribute?.Name ?? property.Name, entityType) });
+                    .Invoke(new object[]
+                    {
+                        this,
+                        new OriginalTableExpression(tableAttribute?.Schema, tableAttribute?.Name ?? property.Name, entityType)
+                    });
+
+                type.GetProperty(nameof(DataTableImpl<int>.KeyPropertyInfo)).SetValue(table, keyPropertyInfo);
+                type.GetProperty(nameof(DataTableImpl<int>.IsDatabaseGeneratedKey)).SetValue(table, isDatabaseGeneratedKey);
 
                 property.SetValue(this, table);
             }
